@@ -25,10 +25,9 @@ except Exception as e:
 
 # 3. Definir o "Formato de Entrada" (Schema) com Pydantic V2
 class HospitalInput(BaseModel):
-    # Configuração do modelo (substituiu class Config)
     model_config = ConfigDict(populate_by_name=True)
 
-    # Fields com examples (plural no V2)
+    # CORREÇÃO: Removi os underscores dos nomes dos campos
     State: str = Field(examples=["CA"])
     Hospital_Type: str = Field(alias="Hospital Type", examples=["Acute Care Hospitals"])
     Hospital_Ownership: str = Field(alias="Hospital Ownership", examples=["Proprietary"])
@@ -38,55 +37,55 @@ class HospitalInput(BaseModel):
         examples=[True]
     )
 
-    # Comparações nacionais (Literal restringe as opções)
+    # CORREÇÃO: Campos com alias corretos
     Mortality_national_comparison: Literal[
         "Above the national average", 
         "Same as the national average", 
         "Below the national average", 
         "Not Available"
-    ] = Field(alias="Mortality national comparison")
+    ] = Field(alias="Mortality national comparison", examples=["Same as the national average"])
 
     Safety_of_care_national_comparison: Literal[
         "Above the national average", 
         "Same as the national average", 
         "Below the national average", 
         "Not Available"
-    ] = Field(alias="Safety of care national comparison")
+    ] = Field(alias="Safety of care national comparison", examples=["Below the national average"])
 
     Readmission_national_comparison: Literal[
         "Above the national average", 
         "Same as the national average", 
         "Below the national average", 
         "Not Available"
-    ] = Field(alias="Readmission national comparison")
+    ] = Field(alias="Readmission national comparison", examples=["Above the national average"])
 
     Patient_experience_national_comparison: Literal[
         "Above the national average", 
         "Same as the national average", 
         "Below the national average", 
         "Not Available"
-    ] = Field(alias="Patient experience national comparison")
+    ] = Field(alias="Patient experience national comparison", examples=["Same as the national average"])
 
     Effectiveness_of_care_national_comparison: Literal[
         "Above the national average", 
         "Same as the national average", 
         "Below the national average", 
         "Not Available"
-    ] = Field(alias="Effectiveness of care national comparison")
+    ] = Field(alias="Effectiveness of care national comparison", examples=["Above the national average"])
 
     Timeliness_of_care_national_comparison: Literal[
         "Above the national average", 
         "Same as the national average", 
         "Below the national average", 
         "Not Available"
-    ] = Field(alias="Timeliness of care national comparison")
+    ] = Field(alias="Timeliness of care national comparison", examples=["Below the national average"])
 
     Efficient_use_of_medical_imaging_national_comparison: Literal[
         "Above the national average", 
         "Same as the national average", 
         "Below the national average", 
         "Not Available"
-    ] = Field(alias="Efficient use of medical imaging national comparison")
+    ] = Field(alias="Efficient use of medical imaging national comparison", examples=["Same as the national average"])
 
 
 class PredictionOutput(BaseModel):
@@ -123,7 +122,6 @@ def predict_rating(data: HospitalInput):
         )
 
 
-# Ponto de "hello world" para testar se a API está no ar
 @app.get("/")
 def read_root():
     return {
@@ -133,10 +131,16 @@ def read_root():
     }
 
 
-# Endpoint de health check
 @app.get("/health")
 def health_check():
     return {
         "status": "healthy" if model else "unhealthy",
         "model_loaded": model is not None
     }
+
+
+if __name__ == "__main__":
+    import uvicorn
+    import os
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run(app, host="0.0.0.0", port=port)
